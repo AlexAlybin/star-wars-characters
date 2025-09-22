@@ -4,6 +4,7 @@ export type Character = {
     mass: string;
     planet: Planet;
     homeworld: string;
+    homeworldName: string;
     created: string;
     edited: string;
 };
@@ -21,3 +22,8 @@ export type CharactersResponse = {
     previous: string | null;
     results: Character[];
 }
+
+export type SortConfig = {
+    key: keyof Character;
+    direction: "asc" | "desc";
+} | null;

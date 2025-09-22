@@ -53,3 +53,9 @@
   align-items: center;
   height: 25rem;
 }
+
+.sortIndicator {
+    margin-right: 0.5rem;
+    font-size: 0.75rem;
+    cursor: pointer;
+}

@@ -1,14 +1,21 @@
-import { Character, CharactersResponse, Planet } from "@/app/types";
+import { Character, CharactersResponse, Planet, SortConfig } from "@/app/types";
 
 const BASE_URL = "https://swapi.dev/api/people/";
 
-export async function fetchCharactersData(page: number, search?: string): Promise<CharactersResponse> {
-    const res = await fetch(`${BASE_URL}?page=${page}${search ? `&search=${search}` : ""}`);
-    if (!res.ok) throw new Error("Failed to fetch characters");
-    const data = await res.json();
+export const fetchCharactersData = async (): Promise<Character[]> => {
+    let allCharacters: Character[] = [];
+    let url: string | null = BASE_URL;
+
+    while (url) {
+        const res: Response = await fetch(url);
+        if (!res.ok) throw new Error("Failed to fetch characters");
+        const data: CharactersResponse = await res.json();
+        allCharacters = [...allCharacters, ...data.results];
+        url = data.next;
+    }
 
     const homeworldUrls: string[] = Array.from(
-        new Set(data.results.map((c: Character) => c.homeworld).filter(Boolean))
+        new Set(allCharacters.map((c: Character) => c.homeworld).filter(Boolean))
     );
 
     const homeworlds: Planet[] = await Promise.all(
@@ -26,11 +33,9 @@ export async function fetchCharactersData(page: number, search?: string): Promis
         homeworldMap[h.url] = h;
     });
 
-    const formattedResults: Character[] = data.results.map((character: Character) => ({
+    return allCharacters.map((character: Character) => ({
         ...character,
-        planet: homeworldMap[character.homeworld] || null,
+        homeworldName: homeworldMap[character.homeworld]?.name ?? "Unknown",
+        planet: homeworldMap[character.homeworld] ?? null,
     }));
-
-
-    return { ...data, results: formattedResults };
 }
